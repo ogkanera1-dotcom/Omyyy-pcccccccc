@@ -44,7 +44,7 @@ function remainingText(seconds){seconds=Math.max(0,Number(seconds)||0);const h=M
 function render(d){
  const running=d.status==="running";
  $("status").innerHTML='<span class="status"><i class="dot '+(running?'':'off')+'"></i>'+(running?'計測中':'計測終了')+'</span>';
- $("timer").textContent=remainingText(d.remaining_seconds ?? (d.ends_at?Math.max(0,(Date.parse(d.ends_at)-Date.now())/1000):0));
+ $("timer").textContent=remainingText(d.ends_at?Math.max(0,Math.floor((Date.parse(d.ends_at)-Date.now())/1000)):(d.remaining_seconds||0));
  $("timer-hint").textContent=running?"自動計測中。ページを閉じても記録は続きます。":"計測データが更新されると状態が反映されます。";
  $("end-label").textContent=d.ends_at?"終了予定："+new Date(d.ends_at).toLocaleString("ja-JP"):"計測開始待ち";
  $("total").textContent=fmt(d.total_new);$("unread").textContent=fmt(d.unread_count);$("people").textContent=fmt(Object.keys(d.ranking||{}).length);
