@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#101323">
+<title>Scratch 通知観測所</title>
+<style>
+:root{color-scheme:dark;--bg:#0c1020;--panel:#171d32;--line:#2a3453;--muted:#9ca8c8;--cyan:#69e6ff;--pink:#ff79b8;--gold:#ffd36a}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 15% 0%,#26345a 0,transparent 38%),radial-gradient(ellipse at 100% 15%,#42254e 0,transparent 32%),var(--bg);color:#f4f6ff;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;min-height:100vh}
+main{width:min(1050px,calc(100% - 28px));margin:auto;padding:30px 0 50px}
+header{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:24px}.brand{display:flex;align-items:center;gap:13px}.logo{width:48px;height:48px;border-radius:15px;background:linear-gradient(135deg,#65e6ff,#9278ff 60%,#ff80b9);display:grid;place-items:center;color:#11172a;font-size:24px;font-weight:900;box-shadow:0 0 28px #69e6ff55}
+h1{font-size:clamp(21px,4vw,30px);margin:0;letter-spacing:.02em}.sub{color:var(--muted);font-size:13px;margin-top:4px}
+.pill{border:1px solid var(--line);border-radius:99px;padding:8px 12px;color:var(--cyan);font-size:12px;white-space:nowrap}
+.hero{background:linear-gradient(120deg,#1b2948dd,#291c3ddd);border:1px solid #52618a66;border-radius:22px;padding:24px;margin-bottom:17px;position:relative;overflow:hidden}
+.hero:after{content:"";position:absolute;width:240px;height:240px;border-radius:50%;background:#67dfff12;right:-70px;top:-110px;filter:blur(4px)}
+.hero-top{display:flex;justify-content:space-between;gap:12px;align-items:center;color:#c4cdec;font-size:13px}.timer{font-size:clamp(34px,8vw,58px);font-weight:850;letter-spacing:.05em;margin:12px 0 4px;font-variant-numeric:tabular-nums}.hint{color:var(--muted);font-size:12px}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin:16px 0}.card{background:#171d32eF;border:1px solid var(--line);border-radius:18px;padding:19px;min-width:0;box-shadow:0 12px 35px #0002}.metric-label{font-size:12px;color:var(--muted)}.metric{font-size:clamp(28px,5vw,40px);font-weight:800;margin-top:8px;font-variant-numeric:tabular-nums}.metric small{font-size:13px;color:var(--muted);font-weight:500}
+.section-title{font-size:17px;margin:0 0 15px}.rank-row{display:grid;grid-template-columns:34px minmax(0,1fr) 55px;gap:10px;align-items:center;padding:12px 0;border-bottom:1px solid #29314a}.rank-row:last-child{border:0}.rank-no{width:28px;height:28px;border-radius:9px;background:#29334e;display:grid;place-items:center;color:#bfc9e8;font-weight:800}.rank-no.first{background:#6a5425;color:var(--gold)}.rank-name{font-weight:650;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.rank-count{text-align:right;font-variant-numeric:tabular-nums;color:var(--cyan);font-weight:750}.bar{height:5px;background:#29314a;border-radius:9px;margin-top:7px;overflow:hidden}.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--cyan),#9b85ff);border-radius:9px}
+.bottom{display:grid;grid-template-columns:1.2fr .8fr;gap:14px}.history{display:flex;align-items:end;gap:4px;height:90px;padding-top:8px}.history span{flex:1;min-width:2px;background:linear-gradient(180deg,#7deaff,#827cff);border-radius:4px 4px 1px 1px;opacity:.85}.status{display:inline-flex;align-items:center;gap:7px}.dot{width:8px;height:8px;border-radius:50%;background:#54e7a5;box-shadow:0 0 10px #54e7a5}.dot.off{background:#ff8585;box-shadow:0 0 10px #ff8585}
+footer{color:#75809f;text-align:center;font-size:11px;margin-top:22px}.error{color:#ff9eae;font-size:13px;line-height:1.6}
+@media(max-width:700px){main{padding-top:18px}.grid{grid-template-columns:1fr;gap:10px}.card{padding:16px}.bottom{grid-template-columns:1fr}.hero{padding:19px}.pill{font-size:11px}}
+</style>
+</head>
+<body>
+<main>
+<header><div class="brand"><div class="logo">S</div><div><h1>Scratch 通知観測所</h1><div class="sub">48時間・通知数リアルタイム記録</div></div></div><div class="pill" id="status">接続確認中</div></header>
+<section class="hero"><div class="hero-top"><span>MEASUREMENT TIME LEFT</span><span id="end-label">計測開始待ち</span></div><div class="timer" id="timer">--:--:--</div><div class="hint" id="timer-hint">GitHub Actions が計測を開始するとここに表示されます。</div></section>
+<section class="grid">
+<div class="card"><div class="metric-label">48時間の新着通知</div><div class="metric" id="total">—</div></div>
+<div class="card"><div class="metric-label">現在の未読通知</div><div class="metric" id="unread">—</div></div>
+<div class="card"><div class="metric-label">通知を送った人</div><div class="metric" id="people">—</div></div>
+</section>
+<div class="bottom">
+<section class="card"><h2 class="section-title">送信者ランキング TOP 5</h2><div id="ranking"><div class="hint">計測データを読み込み中...</div></div></section>
+<section class="card"><h2 class="section-title">通知の増加記録</h2><div class="hint">5分ごとの新着通知数</div><div class="history" id="history"></div><div class="hint" id="updated" style="margin-top:13px">最終更新：—</div></section>
+</div>
+<footer>対象アカウント：Unnkodayo810 ・ 自動更新：約60秒ごと</footer>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+function fmt(n){return Number(n||0).toLocaleString("ja-JP")}
+function remainingText(seconds){seconds=Math.max(0,Number(seconds)||0);const h=Math.floor(seconds/3600),m=Math.floor(seconds%3600/60),s=seconds%60;return [h,m,s].map(v=>String(v).padStart(2,"0")).join(":")}
+function render(d){
+ const running=d.status==="running";
+ $("status").innerHTML='<span class="status"><i class="dot '+(running?'':'off')+'"></i>'+(running?'計測中':'計測終了')+'</span>';
+ $("timer").textContent=remainingText(d.remaining_seconds ?? (d.ends_at?Math.max(0,(Date.parse(d.ends_at)-Date.now())/1000):0));
+ $("timer-hint").textContent=running?"自動計測中。ページを閉じても記録は続きます。":"計測データが更新されると状態が反映されます。";
+ $("end-label").textContent=d.ends_at?"終了予定："+new Date(d.ends_at).toLocaleString("ja-JP"):"計測開始待ち";
+ $("total").textContent=fmt(d.total_new);$("unread").textContent=fmt(d.unread_count);$("people").textContent=fmt(Object.keys(d.ranking||{}).length);
+ const top=d.top5||Object.entries(d.ranking||{}).map(([name,count])=>({name,count})).sort((a,b)=>b.count-a.count).slice(0,5);
+ const max=Math.max(1,...top.map(x=>x.count||0));
+ $("ranking").innerHTML=top.length?top.map((x,i)=>'<div class="rank-row"><div class="rank-no '+(i===0?'first':'')+'">'+(i+1)+'</div><div><div class="rank-name">'+escapeHtml(x.name)+'</div><div class="bar"><i style="width:'+Math.max(2,(x.count/max)*100)+'%"></i></div></div><div class="rank-count">'+fmt(x.count)+'</div></div>').join(""):'<div class="hint">まだ新着通知はありません。</div>';
+ const hist=(d.history||[]).slice(-36);const peak=Math.max(1,...hist.map(x=>x.new||0));
+ $("history").innerHTML=hist.map(x=>'<span title="'+new Date(x.time).toLocaleString("ja-JP")+'：'+fmt(x.new)+'件" style="height:'+Math.max(4,((x.new||0)/peak)*78)+'px"></span>').join("");
+ $("updated").textContent="最終更新："+(d.last_updated?new Date(d.last_updated).toLocaleString("ja-JP"):"—");
+}
+function escapeHtml(v){return String(v).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+async function update(){
+ try{const r=await fetch("./data.json?t="+Date.now(),{cache:"no-store"});if(!r.ok)throw new Error("data.json がまだありません");const d=await r.json();render(d)}
+ catch(e){$("status").textContent="データ待機中";$("ranking").innerHTML='<div class="error">'+escapeHtml(e.message)+'<br>GitHub Actions を一度実行すると計測が始まります。</div>'}
+}
+update();setInterval(update,60000);
+</script>
+</body>
+</html>
